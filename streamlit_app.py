@@ -99,6 +99,23 @@ def load_example(label):
 
 def main():
     st.set_page_config(page_title="Kāla Chakra | Hindu Time Converter")
+        st.markdown(
+        """
+        <style>
+        [data-testid="stAppViewContainer"] {
+            background:
+                linear-gradient(90deg, rgba(16, 18, 37, 0.88),
+                                       rgba(16, 18, 37, 0.22)),
+                url("app/static/brahma_background.png")
+                right center / cover no-repeat;
+        }
+        [data-testid="stHeader"] {
+            background: transparent;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.caption("कालचक्र")
     st.title("Kāla Chakra")
     st.write(
