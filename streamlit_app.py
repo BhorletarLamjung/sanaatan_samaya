@@ -1,0 +1,176 @@
+import re
+from fractions import Fraction
+
+import streamlit as st
+
+
+# Fixed units are measured in seconds. Year-based units use the selected year.
+GROUPS = {
+    "Modern time": {
+        "सेकेण्ड": (1, False),
+        "मिनेट": (60, False),
+        "घण्टा": (3600, False),
+        "दिन": (86_400, False),
+        "Weeks": (604_800, False),
+        "Years": (1, True),
+    },
+    "Traditional everyday time": {
+        "Vipala": (Fraction(2, 5), False),
+        "Pala": (24, False),
+        "Ghadi": (1440, False),
+        "Prahara": (10_800, False),
+    },
+    "Yugas and cosmic cycles": {
+        "Satya Yuga": (1_728_000, True),
+        "Treta Yuga": (1_296_000, True),
+        "Dvapara Yuga": (864_000, True),
+        "Kali Yuga": (432_000, True),
+        "Mahāyuga": (4_320_000, True),
+        "Manvantara": (306_720_000, True),
+        "Kalpa": (4_320_000_000, True),
+        "Brahmā’s day + night": (8_640_000_000, True),
+        "Brahmā’s year": (3_110_400_000_000, True),
+        "Brahmā’s lifespan": (311_040_000_000_000, True),
+    },
+}
+
+UNITS = {unit: factor for group in GROUPS.values() for unit, factor in group.items()}
+
+YEAR_SECONDS = {
+    "Julian · 365.25 days": 31_557_600,
+    "Gregorian average · 365.2425 days": 31_556_952,
+    "Fixed · 365 days": 31_536_000,
+}
+
+EXAMPLES = {
+    "Pala to seconds": ("Pala", "Seconds"),
+    "Ghadi to minutes": ("Ghadi", "Minutes"),
+    "Days to prahara": ("Days", "Prahara"),
+    "Kalpa to years": ("Kalpa", "Years"),
+    "Brahmā’s lifespan to seconds": ("Brahmā’s lifespan", "Seconds"),
+}
+
+
+def parse_amount(text):
+    text = text.strip()
+    match = re.fullmatch(
+        r"\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?",
+        text,
+    )
+    if not match or abs(int(match[1] or 0)) > 100:
+        raise ValueError("Enter a nonnegative number. Use exponents from −100 to 100.")
+    return Fraction(text)
+
+
+def seconds_per_unit(unit, seconds_per_year):
+    size, year_based = UNITS[unit]
+    return Fraction(size) * (seconds_per_year if year_based else 1)
+
+
+def format_duration(value, places):
+    scale = 10 ** places
+    scaled = value * scale
+    rounded = int(scaled + Fraction(1, 2))
+
+    if value and rounded == 0:
+        exponent = 0
+        while value < 1:
+            value *= 10
+            exponent -= 1
+        return f"{format_duration(value, places)}e{exponent}"
+
+    whole, remainder = divmod(rounded, scale)
+    decimal = f"{remainder:0{places}d}".rstrip("0")
+    prefix = "≈ " if scaled != rounded else ""
+    return f"{prefix}{whole:,}" + (f".{decimal}" if decimal else "")
+
+
+def swap_units():
+    st.session_state.source, st.session_state.target = (
+        st.session_state.target,
+        st.session_state.source,
+    )
+
+
+def load_example(label):
+    st.session_state.source, st.session_state.target = EXAMPLES[label]
+    st.session_state.amount = "1"
+
+
+def main():
+    st.set_page_config(page_title="Kāla Chakra | Hindu Time Converter")
+    st.caption("कालचक्र")
+    st.title("Kāla Chakra")
+    st.write(
+        "Convert Hindu time units and cosmic cycles into modern durations, "
+        "in either direction."
+    )
+
+    st.session_state.setdefault("source", "Pala")
+    st.session_state.setdefault("target", "Seconds")
+    st.session_state.setdefault("amount", "1")
+
+    with st.container(border=True):
+        st.subheader("Time converter")
+        raw_amount = st.text_input(
+            "Amount",
+            max_chars=180,
+            key="amount",
+            help="Decimals and scientific notation such as 1e6 are supported.",
+        )
+
+        left, right = st.columns(2)
+        source = left.selectbox("From", list(UNITS), key="source")
+        target = right.selectbox("To", list(UNITS), key="target")
+        st.button("Swap units", on_click=swap_units)
+
+        with st.expander("Conversion settings"):
+            year = st.selectbox("Days per year", list(YEAR_SECONDS))
+            places = st.selectbox(
+                "Maximum decimal places", [6, 12, 20, 30], index=1
+            )
+
+        try:
+            amount = parse_amount(raw_amount)
+        except ValueError as error:
+            st.info(str(error))
+        else:
+            seconds_per_year = YEAR_SECONDS[year]
+            ratio = seconds_per_unit(source, seconds_per_year) / seconds_per_unit(
+                target, seconds_per_year
+            )
+            result = f"{format_duration(amount * ratio, places)} {target}"
+            st.code(result, language=None)
+            st.caption(
+                f"Per unit · {source} → {format_duration(ratio, places)} {target}"
+            )
+
+    with st.expander("Example conversions"):
+        for label in EXAMPLES:
+            st.button(label, on_click=load_example, args=(label,))
+
+    with st.expander("Unit reference"):
+        for heading, units in GROUPS.items():
+            st.markdown(f"**{heading}**")
+            rows = [
+                f"| {name} | {format_duration(Fraction(size), 6)} "
+                f"{'years' if year_based else 'seconds'} |"
+                for name, (size, year_based) in units.items()
+                if name != "Years"
+            ]
+            st.markdown("\n".join(["| Unit | Duration |", "|---|---|", *rows]))
+
+        st.write(
+            "The four yuga durations include their dawn and dusk periods. "
+            "A manvantara spans 71 mahāyugas, excluding its transition interval. "
+            "A kalpa includes 14 manvantaras and 15 transition intervals."
+        )
+        st.write(
+            "The year setting applies to conversions between year-based units "
+            "and shorter units. Each day is fixed at 24 hours. "
+            "The ≈ sign marks rounded values."
+        )
+
+
+if __name__ == "__main__":
+    main()
