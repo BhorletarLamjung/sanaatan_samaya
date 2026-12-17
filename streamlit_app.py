@@ -14,49 +14,44 @@ GROUPS = {
         "मिनेट": (60, False),
         "घण्टा": (3600, False),
         "दिन": (86_400, False),
-        "Weeks": (604_800, False),
-        "Years": (1, True),
+        "हप्ता": (604_800, False),
+        "वर्ष": (1, True),
     },
     "Traditional everyday time": {
-        "Vipala": (Fraction(2, 5), False),
-        "Pala": (24, False),
-        "Ghadi": (1440, False),
-        "Prahara": (10_800, False),
+        "बिपल": (Fraction(2, 5), False),
+        "पल": (24, False),
+        "घडी": (1440, False),
+        "प्रहर": (10_800, False),
     },
     "Yugas and cosmic cycles": {
-        "Satya Yuga": (1_728_000, True),
-        "Treta Yuga": (1_296_000, True),
-        "Dvapara Yuga": (864_000, True),
-        "Kali Yuga": (432_000, True),
-        "Mahāyuga": (4_320_000, True),
-        "Manvantara": (306_720_000, True),
-        "Kalpa": (4_320_000_000, True),
-        "Brahmā’s day + night": (8_640_000_000, True),
-        "Brahmā’s year": (3_110_400_000_000, True),
-        "Brahmā’s lifespan": (311_040_000_000_000, True),
+        "सत्य यूग": (1_728_000, True),
+        "त्रेता यूग": (1_296_000, True),
+        "द्वापर यूग": (864_000, True),
+        "कली यूग": (432_000, True),
+        "महायूग": (4_320_000, True),
+        "मनवन्तर": (306_720_000, True),
+        "कल्प": (4_320_000_000, True),
+        "ब्रह्माको एक दिन": (8_640_000_000, True),
+        "ब्रह्माको एक बर्ष": (3_110_400_000_000, True),
+        "ब्रह्माको एक जीवन": (311_040_000_000_000, True),
     },
 }
 
-UNITS = {
-    unit: factor
-    for group in GROUPS.values()
-    for unit, factor in group.items()
-}
+UNITS = {unit: factor for group in GROUPS.values() for unit, factor in group.items()}
 
 YEAR_SECONDS = {
-    "Julian · 365.25 days": 31_557_600,
-    "Gregorian average · 365.2425 days": 31_556_952,
-    "Fixed · 365 days": 31_536_000,
+    "Julian बर्ष · 365.25 days": 31_557_600,
+    "Gregorian बर्ष · 365.2425 days": 31_556_952,
+    "Fixed बर्ष · 365 days": 31_536_000,
 }
 
 EXAMPLES = {
-    "Pala to seconds": ("Pala", "सेकेण्ड"),
-    "Ghadi to minutes": ("Ghadi", "मिनेट"),
-    "Days to prahara": ("दिन", "Prahara"),
-    "Kalpa to years": ("Kalpa", "Years"),
-    "Brahmā’s lifespan to seconds": ("Brahmā’s lifespan", "सेकेण्ड"),
+    "पल to सेकेण्ड": ("पल", "सेकेण्ड"),
+    "घडी to मिनेट": ("घडी", "मिनेट"),
+    "दिन to प्रहर": ("दिन", "प्रहर"),
+    "कल्प to बर्ष": ("कल्प", "बर्ष"),
+    "ब्रह्माको एक जीवन to सेकेण्ड": ("ब्रह्माको एक जीवन", "सेकेण्ड"),
 }
-
 
 def add_brahma_background():
     app_folder = Path(__file__).resolve().parent
