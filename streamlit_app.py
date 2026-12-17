@@ -1,10 +1,13 @@
 import re
+from base64 import b64encode
 from fractions import Fraction
+from pathlib import Path
 
 import streamlit as st
 
 
-# Fixed units are measured in seconds. Year-based units use the selected year.
+# Each unit is (duration, measured_in_years).
+# If measured_in_years is False, the duration is in seconds.
 GROUPS = {
     "Modern time": {
         "सेकेण्ड": (1, False),
@@ -34,7 +37,11 @@ GROUPS = {
     },
 }
 
-UNITS = {unit: factor for group in GROUPS.values() for unit, factor in group.items()}
+UNITS = {
+    unit: factor
+    for group in GROUPS.values()
+    for unit, factor in group.items()
+}
 
 YEAR_SECONDS = {
     "Julian · 365.25 days": 31_557_600,
@@ -43,12 +50,68 @@ YEAR_SECONDS = {
 }
 
 EXAMPLES = {
-    "Pala to seconds": ("Pala", "Seconds"),
-    "Ghadi to minutes": ("Ghadi", "Minutes"),
-    "Days to prahara": ("Days", "Prahara"),
+    "Pala to seconds": ("Pala", "सेकेण्ड"),
+    "Ghadi to minutes": ("Ghadi", "मिनेट"),
+    "Days to prahara": ("दिन", "Prahara"),
     "Kalpa to years": ("Kalpa", "Years"),
-    "Brahmā’s lifespan to seconds": ("Brahmā’s lifespan", "Seconds"),
+    "Brahmā’s lifespan to seconds": ("Brahmā’s lifespan", "सेकेण्ड"),
 }
+
+
+def add_brahma_background():
+    app_folder = Path(__file__).resolve().parent
+    image_paths = (
+        app_folder / "static" / "brahma_background.png",
+        app_folder / "brahma_background.png",
+    )
+    image_path = next((path for path in image_paths if path.is_file()), None)
+
+    if image_path is None:
+        st.warning(
+            "Background image missing. Add static/brahma_background.png "
+            "or put brahma_background.png beside streamlit_app.py."
+        )
+        return
+
+    image_data = b64encode(image_path.read_bytes()).decode("ascii")
+    st.markdown(
+        f"""
+        <style>
+        .stApp,
+        [data-testid="stAppViewContainer"] {{
+            background-color: #101225;
+        }}
+
+        [data-testid="stAppViewContainer"] {{
+            background-image:
+                linear-gradient(
+                    90deg,
+                    rgba(16, 18, 37, 0.88),
+                    rgba(16, 18, 37, 0.22)
+                ),
+                url("data:image/png;base64,{image_data}");
+            background-position: right center;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }}
+
+        [data-testid="stHeader"],
+        [data-testid="stMain"] {{
+            background: transparent;
+        }}
+
+        [data-testid="stAppViewContainer"] h1,
+        [data-testid="stAppViewContainer"] h2,
+        [data-testid="stAppViewContainer"] h3,
+        [data-testid="stMarkdownContainer"] > p,
+        [data-testid="stCaptionContainer"] p,
+        [data-testid="stWidgetLabel"] p {{
+            color: #fff4df;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def parse_amount(text):
@@ -99,23 +162,8 @@ def load_example(label):
 
 def main():
     st.set_page_config(page_title="Kāla Chakra | Hindu Time Converter")
-        st.markdown(
-        """
-        <style>
-        [data-testid="stAppViewContainer"] {
-            background:
-                linear-gradient(90deg, rgba(16, 18, 37, 0.88),
-                                       rgba(16, 18, 37, 0.22)),
-                url("app/static/brahma_background.png")
-                right center / cover no-repeat;
-        }
-        [data-testid="stHeader"] {
-            background: transparent;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    add_brahma_background()
+
     st.caption("कालचक्र")
     st.title("Kāla Chakra")
     st.write(
@@ -123,8 +171,11 @@ def main():
         "in either direction."
     )
 
-    st.session_state.setdefault("source", "Pala")
-    st.session_state.setdefault("target", "Seconds")
+    # Reset saved selections if they refer to an older unit name.
+    if st.session_state.get("source") not in UNITS:
+        st.session_state.source = "Pala"
+    if st.session_state.get("target") not in UNITS:
+        st.session_state.target = "सेकेण्ड"
     st.session_state.setdefault("amount", "1")
 
     with st.container(border=True):
