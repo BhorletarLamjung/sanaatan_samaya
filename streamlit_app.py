@@ -61,15 +61,15 @@ EXAMPLES = {
 def add_brahma_background():
     app_folder = Path(__file__).resolve().parent
     image_paths = (
-        app_folder / "static" / "brahma_background.png",
-        app_folder / "brahma_background.png",
+        app_folder / "static" / "brahma-background.png",
+        app_folder / "brahma-background.png",
     )
     image_path = next((path for path in image_paths if path.is_file()), None)
 
     if image_path is None:
         st.warning(
-            "Background image missing. Add static/brahma_background.png "
-            "or put brahma_background.png beside streamlit_app.py."
+            "Background image missing. Add static/brahma-background.png "
+            "or put brahma-background.png beside streamlit_app.py."
         )
         return
 
