@@ -37,7 +37,11 @@ GROUPS = {
     },
 }
 
-UNITS = {unit: factor for group in GROUPS.values() for unit, factor in group.items()}
+UNITS = {
+    unit: factor
+    for group in GROUPS.values()
+    for unit, factor in group.items()
+}
 
 YEAR_SECONDS = {
     "Julian बर्ष · 365.25 days": 31_557_600,
@@ -49,9 +53,10 @@ EXAMPLES = {
     "पल to सेकेण्ड": ("पल", "सेकेण्ड"),
     "घडी to मिनेट": ("घडी", "मिनेट"),
     "दिन to प्रहर": ("दिन", "प्रहर"),
-    "कल्प to बर्ष": ("कल्प", "बर्ष"),
+    "कल्प to वर्ष": ("कल्प", "वर्ष"),
     "ब्रह्माको एक जीवन to सेकेण्ड": ("ब्रह्माको एक जीवन", "सेकेण्ड"),
 }
+
 
 def add_brahma_background():
     app_folder = Path(__file__).resolve().parent
@@ -161,13 +166,11 @@ def main():
 
     st.caption("कालचक्र")
     st.title("काल चक्र")
-    st.write(
-        "वैदिक समय अनि आधुनिक समय"
-    )
+    st.write("वैदिक समय अनि आधुनिक समय")
 
     # Reset saved selections if they refer to an older unit name.
     if st.session_state.get("source") not in UNITS:
-        st.session_state.source = "Pala"
+        st.session_state.source = "पल"
     if st.session_state.get("target") not in UNITS:
         st.session_state.target = "सेकेण्ड"
     st.session_state.setdefault("amount", "1")
@@ -185,8 +188,8 @@ def main():
         source = left.selectbox("From", list(UNITS), key="source")
         target = right.selectbox("To", list(UNITS), key="target")
         st.button("यहाँ बाट समय-एकाइ बदल्न सकिनेछ", on_click=swap_units)
-        )
-with st.expander("Conversion settings"):
+
+        with st.expander("Conversion settings"):
             year = st.selectbox("Days per year", list(YEAR_SECONDS))
             places = st.selectbox(
                 "Maximum decimal places", [6, 12, 20, 30], index=1
@@ -211,11 +214,6 @@ with st.expander("Conversion settings"):
         for label in EXAMPLES:
             st.button(label, on_click=load_example, args=(label,))
 
-    with st.expander("Conversion settings"):
-            year = st.selectbox("Days per year", list(YEAR_SECONDS))
-            places = st.selectbox(
-                "Maximum decimal places", [6, 12, 20, 30], index=1
-
     with st.expander("Unit reference"):
         for heading, units in GROUPS.items():
             st.markdown(f"**{heading}**")
@@ -223,7 +221,7 @@ with st.expander("Conversion settings"):
                 f"| {name} | {format_duration(Fraction(size), 6)} "
                 f"{'years' if year_based else 'seconds'} |"
                 for name, (size, year_based) in units.items()
-                if name != "Years"
+                if name != "वर्ष"
             ]
             st.markdown("\n".join(["| Unit | Duration |", "|---|---|", *rows]))
 
