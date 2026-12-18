@@ -186,7 +186,6 @@ def main():
         target = right.selectbox("To", list(UNITS), key="target")
         st.button("यहाँ बाट समय-एकाइ बदल्न सकिनेछ", on_click=swap_units)
 
-            )
 
         try:
             amount = parse_amount(raw_amount)
