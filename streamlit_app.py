@@ -207,6 +207,11 @@ def main():
         for label in EXAMPLES:
             st.button(label, on_click=load_example, args=(label,))
 
+    with st.expander("Conversion settings"):
+            year = st.selectbox("Days per year", list(YEAR_SECONDS))
+            places = st.selectbox(
+                "Maximum decimal places", [6, 12, 20, 30], index=1
+
     with st.expander("Unit reference"):
         for heading, units in GROUPS.items():
             st.markdown(f"**{heading}**")
