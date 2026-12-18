@@ -186,10 +186,6 @@ def main():
         target = right.selectbox("To", list(UNITS), key="target")
         st.button("यहाँ बाट समय-एकाइ बदल्न सकिनेछ", on_click=swap_units)
 
-        with st.expander("Conversion settings"):
-            year = st.selectbox("Days per year", list(YEAR_SECONDS))
-            places = st.selectbox(
-                "Maximum decimal places", [6, 12, 20, 30], index=1
             )
 
         try:
