@@ -184,7 +184,7 @@ def main():
         left, right = st.columns(2)
         source = left.selectbox("From", list(UNITS), key="source")
         target = right.selectbox("To", list(UNITS), key="target")
-        st.button("Swap units", on_click=swap_units)
+        st.button("यहाँ बाट समय-एकाइ बदल्न सकिनेछ", on_click=swap_units)
 
         with st.expander("Conversion settings"):
             year = st.selectbox("Days per year", list(YEAR_SECONDS))
