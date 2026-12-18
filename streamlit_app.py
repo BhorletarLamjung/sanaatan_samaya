@@ -156,14 +156,13 @@ def load_example(label):
 
 
 def main():
-    st.set_page_config(page_title="Kāla Chakra | Hindu Time Converter")
+    st.set_page_config(page_title="काल चक्र | वैदिक समय रुपान्तरक")
     add_brahma_background()
 
     st.caption("कालचक्र")
-    st.title("Kāla Chakra")
+    st.title("काल चक्र")
     st.write(
-        "Convert Hindu time units and cosmic cycles into modern durations, "
-        "in either direction."
+        "वैदिक समय अनि आधुनिक समय"
     )
 
     # Reset saved selections if they refer to an older unit name.
